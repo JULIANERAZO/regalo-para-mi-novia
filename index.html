@@ -419,6 +419,23 @@
       touch-action: none;
     }
 
+    .reset-scratch-btn {
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      color: #fff;
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-family: inherit;
+      font-size: 0.78rem;
+      cursor: pointer;
+      transition: background 0.2s, border-color 0.2s;
+    }
+
+    .reset-scratch-btn:hover {
+      background: rgba(255, 255, 255, 0.24);
+      border-color: var(--gold);
+    }
+
     /* Botón flotante de música */
     .music-btn {
       position: fixed;
@@ -517,6 +534,7 @@
             <span id="scratchText"></span>
             <canvas id="scratchCanvas"></canvas>
           </div>
+          <button type="button" class="reset-scratch-btn" id="resetScratchBtn">↺ Volver a rascar</button>
         </div>
       </div>
     </section>
@@ -585,11 +603,11 @@
         { url: "2.jpeg", caption: "Recuerdo 2" },
         { url: "3.jpeg", caption: "Nuestro 2027" }
       ],
-      surpriseLetterTitle: "¡Bienvenido 2027, mi Isa!",
-      surpriseLetterBody: `Empezamos un capítulo nuevo juntos y mi mayor deseo sigue siendo el mismo: verte sonreír.\n\nGracias por cada momento de este año; este 2027 es nuestro para seguir creciendo, viajando y amándonos.`,
+      surpriseLetterTitle: "¡¡FELIZ AÑO AMOR!!",
+      surpriseLetterBody: `Feliz año mi vida, no sabes cuanto me alegra empezar este año y saber que aunque no estas aca a mi lado, por lo menos me siento afortunado de saber que este año pasare a tu lado y contruire mas recuedos y mas momentos contigo, espero deveras de todo corazon mi cielo que puedas cumplir mas de tus sueños y poder cumplirlos conmigo a tu lado, gracias por todo amor eres lo mejor que pude tener en el 2026 y este 2027 aunque habra momentos feos, estare a tu lado y te acompañare en las buenas y en las malas, feliz año mi vida espero es sonrisa de tu cara siga brillando ante mis ojos y que nadie apague tu hermosa luz mi TE AMO MUCHO <3.`,
 
       // Boleto para rascar (se desbloquea al llegar el 1 de enero de 2027)
-      scratchPrize: "Vale por una cena romántica donde tú elijas + un beso infinito ❤️",
+      scratchPrize: "Bono para prohibirme salir las veces que quieras y para besos infinitos ❤️",
 
       // Texto de abajo
       footer: "Hecho con amor para ti · 2026 - 2027"
@@ -732,12 +750,16 @@
     }
 
     // Tarjeta para rascar (Canvas)
-    function initScratchCard() {
+    let scratchEventsBound = false;
+
+    function drawScratchCover() {
       const canvas = document.getElementById("scratchCanvas");
       const ctx = canvas.getContext("2d");
       canvas.width = 280;
       canvas.height = 110;
 
+      ctx.globalCompositeOperation = "source-over";
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
       ctx.fillStyle = "#c0c0c0";
       ctx.fillRect(0, 0, canvas.width, canvas.height);
       ctx.fillStyle = "#444";
@@ -745,7 +767,16 @@
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
       ctx.fillText("✨ Rasca aquí ✨", canvas.width / 2, canvas.height / 2);
+    }
 
+    function initScratchCard() {
+      const canvas = document.getElementById("scratchCanvas");
+      drawScratchCover();
+
+      if (scratchEventsBound) return;
+      scratchEventsBound = true;
+
+      const ctx = canvas.getContext("2d");
       let isDrawing = false;
 
       function scratch(e) {
@@ -768,6 +799,11 @@
       canvas.addEventListener("touchstart", (e) => { isDrawing = true; scratch(e); }, { passive: true });
       window.addEventListener("touchend", () => isDrawing = false);
       canvas.addEventListener("touchmove", scratch, { passive: true });
+
+      const resetBtn = document.getElementById("resetScratchBtn");
+      if (resetBtn) {
+        resetBtn.addEventListener("click", drawScratchCover);
+      }
     }
 
     // Animación sencilla de fuegos artificiales
